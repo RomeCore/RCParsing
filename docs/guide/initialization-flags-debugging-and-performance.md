@@ -29,7 +29,12 @@ builder.Settings.ErrorFormatting(
 	ErrorFormattingFlags.DisplayMessages |
 	ErrorFormattingFlags.MoreGroups); // DetailedErrors is the sugar for this
 builder.Settings.UseDebug(); // Uses both WriteStackTrace and DetailedErrors
+
+builder.Settings.KeepOnlyLastErrors(); // Default: error list is cleared when a deeper error position is reached
+builder.Settings.KeepAllErrors(); // Keep every recorded error, including the ones at earlier positions
 ```
+
+`KeepOnlyLastErrors()` and `KeepAllErrors()` are parser-wide error-retention switches rather than initialization flags (see [Settings and their override modes](settings-and-their-override-modes)). Keeping only the last errors is the default and keeps the error list small on grammars with heavy backtracking.
 
 If you use one previous methods, initialization flags will be applied to *ALL* parser elements.
 
@@ -139,21 +144,20 @@ Walk Trace:
 
 There is JSON benchmark demonstrating how different settings impacts on performance:
 
-| Method               | Mean      | Error     | StdDev    | Ratio | RatioSD | Gen0     | Gen1     | Gen2     | Allocated  | Alloc Ratio |
-|--------------------- |----------:|----------:|----------:|------:|--------:|---------:|---------:|---------:|-----------:|------------:|
-| Default              | 194.55 us |  2.613 us |  0.932 us |  1.00 |    0.01 |  13.1836 |   3.9063 |        - |  216.68 KB |        1.00 |
-| NoValue              | 159.84 us |  2.023 us |  0.898 us |  0.82 |    0.01 |   8.0566 |   2.4414 |        - |  134.78 KB |        0.62 |
-| OptimizedWhitespaces | 126.51 us |  2.154 us |  0.956 us |  0.65 |    0.01 |  13.1836 |   3.9063 |        - |  216.68 KB |        1.00 |
-| Inlined              | 137.80 us |  1.307 us |  0.466 us |  0.71 |    0.00 |  13.1836 |   3.9063 |        - |  216.68 KB |        1.00 |
-| FirstCharacterMatch  | 151.00 us |  3.491 us |  1.245 us |  0.78 |    0.01 |   9.7656 |   2.1973 |        - |  160.61 KB |        0.74 |
-| IgnoreErrors         | 185.26 us |  0.913 us |  0.405 us |  0.95 |    0.00 |   9.2773 |   1.9531 |        - |  152.59 KB |        0.70 |
-| StackTrace           | 219.24 us |  2.328 us |  0.830 us |  1.13 |    0.01 |  21.4844 |   8.3008 |        - |  353.79 KB |        1.63 |
-| WalkTrace            | 320.29 us | 19.684 us |  7.020 us |  1.65 |    0.03 |  95.7031 |  83.4961 |  76.6602 |  601.11 KB |        2.77 |
-| LazyAST              | 229.94 us |  6.646 us |  2.951 us |  1.18 |    0.02 |  20.7520 |   9.2773 |        - |   341.2 KB |        1.57 |
-| RecordSkipped        | 200.44 us |  1.348 us |  0.598 us |  1.03 |    0.01 |  15.6250 |   5.1270 |        - |  256.71 KB |        1.18 |
-| Memoized             | 483.35 us |  3.081 us |  1.368 us |  2.48 |    0.01 | 104.9805 | 104.4922 |  84.4727 |  667.43 KB |        3.08 |
-| FastestNoValue       |  61.04 us |  0.379 us |  0.168 us |  0.31 |    0.00 |   4.2725 |   0.8545 |        - |    70.7 KB |        0.33 |
-| Fastest              |  92.95 us |  0.568 us |  0.252 us |  0.48 |    0.00 |   9.2773 |   2.0752 |        - |  152.59 KB |        0.70 |
-| Slowest              | 835.52 us | 94.534 us | 41.974 us |  4.29 |    0.20 | 198.2422 | 197.2656 | 153.3203 | 1353.38 KB |        6.25 |
+| Method               | Mean        | Error      | StdDev    | Ratio | RatioSD | Gen0     | Gen1     | Gen2     | Allocated  | Alloc Ratio |
+|--------------------- |------------:|-----------:|----------:|------:|--------:|---------:|---------:|---------:|-----------:|------------:|
+| Default              |   190.90 us |   7.126 us |  2.541 us |  1.00 |    0.02 |   9.2773 |   1.9531 |        - |  154.57 KB |        1.00 |
+| NoValue              |   166.51 us |  22.353 us |  7.971 us |  0.87 |    0.04 |   4.3945 |   0.7324 |        - |   72.67 KB |        0.47 |
+| OptimizedWhitespaces |   198.54 us |   9.262 us |  3.303 us |  1.04 |    0.02 |   9.2773 |   1.9531 |        - |  154.57 KB |        1.00 |
+| Inlined              |   147.51 us |   6.407 us |  2.845 us |  0.77 |    0.02 |   9.2773 |   1.9531 |        - |  154.57 KB |        1.00 |
+| FirstCharacterMatch  |   152.54 us |   2.868 us |  1.274 us |  0.80 |    0.01 |   9.2773 |   2.1973 |        - |   154.3 KB |        1.00 |
+| IgnoreErrors         |   189.52 us |   3.951 us |  1.754 us |  0.99 |    0.01 |   9.2773 |   1.9531 |        - |  154.15 KB |        1.00 |
+| StackTrace           |   225.95 us |   6.631 us |  2.365 us |  1.18 |    0.02 |  17.8223 |   3.4180 |        - |  291.68 KB |        1.89 |
+| WalkTrace            |   338.20 us |   8.664 us |  3.090 us |  1.77 |    0.03 |  87.8906 |  75.6836 |  72.7539 |  538.93 KB |        3.49 |
+| LazyAST              |   233.67 us |   9.939 us |  4.413 us |  1.22 |    0.03 |  16.8457 |   8.7891 |        - |  279.09 KB |        1.81 |
+| Memoized             |   561.62 us | 143.446 us | 63.691 us |  2.94 |    0.31 | 109.8633 | 109.3750 |  92.2852 |  665.34 KB |        4.30 |
+| FastestNoValue       |    93.24 us |   4.640 us |  2.060 us |  0.49 |    0.01 |   4.3945 |   0.8545 |        - |   72.25 KB |        0.47 |
+| Fastest              |   125.60 us |   1.767 us |  0.785 us |  0.66 |    0.01 |   9.3994 |   2.0752 |        - |  154.15 KB |        1.00 |
+| Slowest              | 1,214.75 us | 158.489 us | 70.370 us |  6.36 |    0.35 | 187.5000 | 184.5703 | 148.4375 | 1311.24 KB |        8.48 |
 
 Note: `*NoValue` method doesn't calculate value via transformation functions, just parsing text and returns AST.

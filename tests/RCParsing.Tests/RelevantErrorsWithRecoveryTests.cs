@@ -105,6 +105,7 @@ namespace RCParsing.Tests
 		public void RelevantGroups_NestedStructureRecovery()
 		{
 			var builder = new ParserBuilder();
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			// statement recovery
@@ -151,6 +152,7 @@ namespace RCParsing.Tests
 		public void RelevantGroups_SimpleRecovery_WhenSuccessParsing()
 		{
 			var builder = new ParserBuilder();
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			builder.CreateRule("statement")

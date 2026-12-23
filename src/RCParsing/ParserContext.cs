@@ -260,14 +260,22 @@ namespace RCParsing
 		{
 			switch (settings.errorHandling)
 			{
-				case ParserErrorHandlingMode.Default:
-					errors.Add(error);
-					break;
-
 				case ParserErrorHandlingMode.NoRecord:
 					break;
 
+				case ParserErrorHandlingMode.Default:
+					if (!shared.parser.MainSettings.keepAllErrors)
+						if (errors.Count > 0 && errors[0].position < error.position)
+							errors.Clear();
+
+					errors.Add(error);
+					break;
+
 				case ParserErrorHandlingMode.Throw:
+					if (!shared.parser.MainSettings.keepAllErrors)
+						if (errors.Count > 0 && errors[0].position < error.position)
+							errors.Clear();
+
 					errors.Add(error);
 					throw new ParsingException(this);
 			}

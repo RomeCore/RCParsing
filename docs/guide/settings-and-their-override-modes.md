@@ -7,7 +7,8 @@ Parser and every rule themselves can be configured to control some behaviors of 
 
 - **Skipping strategy**: Controls how the parser tries to skip the skip-rules, does not work if the skip-rule is not configured.
 - **Skip-rule**: The target skip-rule that the parser will try to skip when parsing rules.
-- **Error handling**: Defines how rules and tokens should act when encountering an error, record it to context, do not record it (ignore) or throw it (rarely usable).
+- **Error handling**: Defines how rules and tokens should act when encountering an error, record it to context, do not record it (ignore) or throw it (rarely usable). Configured with `RecordErrors()` (default), `IgnoreErrors()` and `ThrowErrors()`; `RecordTokenErrors()` additionally records failed token matches, which is useful for complex token combinators.
+- **Error retention**: Whether to keep only the errors at the furthest position reached (`KeepOnlyLastErrors()`, the default) or every error recorded during the parse (`KeepAllErrors()`). The error list is cleared whenever a deeper error appears, so grammars with heavy backtracking do not accumulate thousands of dead errors. See the [Initialization flags, debugging and performance](initialization-flags-debugging-and-performance) guide for the benchmark.
 - **Barriers ignorance**: Whether ignore barrier tokens or not.
 
 Also, settings for each **rule** (not parser) can have *override modes*, which control inheritance behavior.  

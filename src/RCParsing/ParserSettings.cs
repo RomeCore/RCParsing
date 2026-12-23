@@ -21,7 +21,7 @@ namespace RCParsing
 		public ParserErrorHandlingMode errorHandling;
 
 		/// <summary>
-		/// The value indicates whether to ignore barriers while parsing. Default is false.
+		/// The value indicates whether to ignore barriers while parsing. Default is <see langword="false"/>.
 		/// </summary>
 		public bool ignoreBarriers;
 

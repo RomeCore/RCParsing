@@ -106,7 +106,7 @@ namespace RCParsing.Building
 		}
 
 		/// <summary>
-		/// Removes the skip rule.
+		/// Removes the skip rule. This is the default behavior.
 		/// </summary>
 		/// <returns>This instance for method chaining.</returns>
 		public ParserSettingsBuilder NoSkipping()
@@ -205,7 +205,29 @@ namespace RCParsing.Building
 		}
 
 		/// <summary>
-		/// Sets the creating AST type to the <see cref="ParsedRuleResult"/>.
+		/// Sets the value indicating whether to keep all errors, including errors that could be cleared when
+		/// furtherst error position advances.
+		/// </summary>
+		/// <returns>Current instance for method chaining.</returns>
+		public ParserSettingsBuilder KeepAllErrors()
+		{
+			_mainSettings.keepAllErrors = true;
+			return this;
+		}
+
+		/// <summary>
+		/// Sets the value indicating whether to keep only last errors, clearing the error list when
+		/// furtherst error position advances. This is the default behavior.
+		/// </summary>
+		/// <returns>Current instance for method chaining.</returns>
+		public ParserSettingsBuilder KeepOnlyLastErrors()
+		{
+			_mainSettings.keepAllErrors = false;
+			return this;
+		}
+
+		/// <summary>
+		/// Sets the creating AST type to the <see cref="ParsedRuleResult"/>. This is the default behavior.
 		/// </summary>
 		/// <remarks>
 		/// This type of AST stores minimum amount of data, should not be used when AST nodes is reused.

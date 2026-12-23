@@ -21,6 +21,12 @@ namespace RCParsing
 		public Func<ParserContext, ParsedRule, ParsedRuleResultBase>? astFactory;
 
 		/// <summary>
+		/// The value indicates whether to keep all errors, including errors that could be cleared when
+		/// furtherst error position advances.
+		/// </summary>
+		public bool keepAllErrors;
+
+		/// <summary>
 		/// Size of tabs in spaces, if default or equal to 0, the 4 will be applied.
 		/// </summary>
 		public int tabSize;
