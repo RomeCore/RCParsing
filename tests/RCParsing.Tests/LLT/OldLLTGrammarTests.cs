@@ -396,6 +396,7 @@ namespace RCParsing.Tests.LLT
 		{
 			var builder = new ParserBuilder();
 			FillWithRules(builder);
+			builder.Settings.KeepAllErrors();
 			builder.Settings.RecordWalkTrace().SetMaxStepsToDisplay(200);
 			_parser = builder.Build();
 

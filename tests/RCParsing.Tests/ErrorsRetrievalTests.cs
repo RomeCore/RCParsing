@@ -213,6 +213,7 @@ namespace RCParsing.Tests
 		{
 			var builder = new ParserBuilder();
 
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			builder.CreateMainRule()
