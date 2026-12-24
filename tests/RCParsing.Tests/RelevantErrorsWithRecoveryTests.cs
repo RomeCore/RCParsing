@@ -12,6 +12,7 @@ namespace RCParsing.Tests
 		public void RelevantGroups_SimpleRecovery_PicksFurthestError()
 		{
 			var builder = new ParserBuilder();
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			builder.CreateRule("statement")
@@ -44,6 +45,7 @@ namespace RCParsing.Tests
 		public void RelevantGroups_AfterMultipleRecoveries_PicksMaximumInEachSegment()
 		{
 			var builder = new ParserBuilder();
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			builder.CreateRule("statement")
@@ -75,6 +77,7 @@ namespace RCParsing.Tests
 		public void RelevantGroups_StopRulePreventsFurtherRecovery()
 		{
 			var builder = new ParserBuilder();
+			builder.Settings.KeepAllErrors();
 			builder.Settings.SkipWhitespaces();
 
 			builder.CreateRule("statement")
