@@ -265,16 +265,44 @@ namespace RCParsing
 
 				case ParserErrorHandlingMode.Default:
 					if (!shared.parser.MainSettings.keepAllErrors)
-						if (errors.Count > 0 && errors[0].position < error.position)
-							errors.Clear();
+					{
+						if (errors.Count > 0)
+						{
+							int existingErrorPos = errors[0].position;
+							if (existingErrorPos < error.position)
+							{
+								errors.Clear();
+								errors.Add(error);
+							}
+							else if (existingErrorPos == error.position)
+								errors.Add(error);
+						}
+						else
+							errors.Add(error);
+						break;
+					}
 
 					errors.Add(error);
 					break;
 
 				case ParserErrorHandlingMode.Throw:
 					if (!shared.parser.MainSettings.keepAllErrors)
-						if (errors.Count > 0 && errors[0].position < error.position)
-							errors.Clear();
+					{
+						if (errors.Count > 0)
+						{
+							int existingErrorPos = errors[0].position;
+							if (existingErrorPos < error.position)
+							{
+								errors.Clear();
+								errors.Add(error);
+							}
+							else if (existingErrorPos == error.position)
+								errors.Add(error);
+						}
+						else
+							errors.Add(error);
+						throw new ParsingException(this);
+					}
 
 					errors.Add(error);
 					throw new ParsingException(this);
